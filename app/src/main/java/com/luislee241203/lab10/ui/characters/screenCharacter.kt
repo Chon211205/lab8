@@ -16,23 +16,35 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.luislee241203.lab10.data.Character
+import com.luislee241203.lab10.entity.DbProvider
+import com.luislee241203.lab10.repo.CharacterRepositoryRoom
 import com.luislee241203.lab10.ui.loadings.ErrorCard
+import com.luislee241203.lab10.ui.viewmodel.CharactersViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-
-//Pantalla de listado de personajes.
 fun screenCharacters(
     on_click_personaje: (Int) -> Unit,
-    vm: CharactersViewModel = viewModel()
+    vm: CharactersViewModel = run {
+        val ctx = LocalContext.current
+        viewModel(
+            factory = viewModelFactory {
+                initializer {
+                    val db = DbProvider.get(ctx)
+                    val repo = CharacterRepositoryRoom(db.characterDao())
+                    CharactersViewModel(repo)
+                }
+            }
+        )
+    }
 ) {
-    //Lectura del estado de UI desde viewmodel.
     val uiState = vm.state.collectAsStateWithLifecycle().value
 
-    //Texto superior de Characters.
     Scaffold(
         topBar = {
             TopAppBar(
@@ -44,53 +56,26 @@ fun screenCharacters(
             )
         }
     ) { padding ->
-
-        //When para los estados de carga.
         when {
+            uiState.isLoading -> Box(
+                Modifier.padding(padding).fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator(color = Color(0xFF27F5F2)) }
 
-            //Estado de loading
-            uiState.isLoading -> {
+            uiState.hasError -> ErrorCard(
+                message = "No se pudo obtener la lista de personajes",
+                onRetry = { vm.loadCharacters() },
+                modifier = Modifier.padding(padding)
+            )
 
-                Box(
-                    modifier = Modifier
-                        .padding(padding)
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    //Rueda de carga.
-                    CircularProgressIndicator(color = Color(0xFF27F5F2))
-                }
-            }
-
-            //Estado de error
-            uiState.hasError -> {
-
-                //Llama a la funcion del archivo errorLayout.
-                //ErrorCard para mostrar el error al cargar.
-                ErrorCard(
-                    message = "No se pudo obtener la lista de personajes",
-                    onRetry = {vm.loadCharacters()},
-                    Modifier.padding(padding)
-                )
-
-            }
-
-            //Muestra la lista de los personajes.
             else -> {
-
                 val personajes = uiState.data.orEmpty()
-
-                //LazyColumn para scroll.
                 LazyColumn(
-                    modifier = Modifier
-                        .padding(padding)
-                        .fillMaxSize(),
+                    modifier = Modifier.padding(padding).fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-
-                    //Division en la lista de los personajes.
-                    items(personajes, key = { it.id }) { personaje ->
-                        Personaje(personaje) { on_click_personaje(personaje.id) }
+                    items(personajes, key = { it.id }) { p ->
+                        Personaje(p) { on_click_personaje(p.id) }
                         Divider()
                     }
                 }
@@ -100,13 +85,10 @@ fun screenCharacters(
 }
 
 @Composable
-//Informacion del personaje.
 private fun Personaje(
     personaje: Character,
     on_click: () -> Unit
 ) {
-
-    //Row para ordenar la informacion del personaje.
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -115,40 +97,26 @@ private fun Personaje(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (!personaje.image.isNullOrBlank()) {
-
-            //Imagen tomada con coil.
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(personaje.image)
                     .crossfade(true)
                     .build(),
                 contentDescription = personaje.name,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
+                modifier = Modifier.size(48.dp).clip(CircleShape)
             )
         } else {
             Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
+                modifier = Modifier.size(48.dp).clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer)
             )
         }
-
         Spacer(Modifier.width(12.dp))
-
-        //Columna de nombre y especie del personaje.
         Column(Modifier.weight(1f)) {
-            Text(
-                personaje.name,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                "${personaje.species} - ${personaje.status}",
+            Text(personaje.name, style = MaterialTheme.typography.titleMedium)
+            Text("${personaje.species} - ${personaje.status}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

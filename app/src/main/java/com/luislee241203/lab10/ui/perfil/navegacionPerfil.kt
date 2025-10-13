@@ -12,10 +12,6 @@ fun RegistrarProfile(
     cerrar_sesion: () -> Unit
 ) {
     builder.composable<DestinoProfile> {
-        pantallaProfile(
-            nombre = "Luis Lee",
-            carne  = "241403",
-            on_cerrar_sesion = cerrar_sesion
-        )
+        screenProfile(onCerrarSesion = cerrar_sesion)
     }
 }

@@ -1,23 +1,25 @@
 package com.luislee241203.lab10.ui.login
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import kotlinx.serialization.Serializable
 
-//Destino para login con serializable
 @Serializable
 data object DestinoLogin
 
-//Funcion para registro del subgrafo de login.
 fun NavGraphBuilder.loginGraph(
-    iniciar_sesion: () -> Unit,
-    usuario: String
+    onSuccess: () -> Unit
 ) {
-    //Registra el destino tipado.
     composable<DestinoLogin> {
-        screenLogin(
-            iniciar_sesion = iniciar_sesion,
-            usuario = usuario
-        )
+        Scaffold { padding ->
+            screenLogin(
+                onSuccess = onSuccess,
+                modifier = Modifier.padding(padding)
+            )
+        }
     }
 }
+
