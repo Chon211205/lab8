@@ -9,7 +9,7 @@ import androidx.room.Query
 interface LocationDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(items: List<LocationEntity>): List<Long> // ✅ no Unit
+    suspend fun insertAll(items: List<LocationEntity>): List<Long> 
 
     @Query("SELECT * FROM locations ORDER BY id")
     suspend fun getAll(): List<LocationEntity>
