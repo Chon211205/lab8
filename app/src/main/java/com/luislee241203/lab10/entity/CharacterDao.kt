@@ -9,7 +9,7 @@ import androidx.room.Query
 interface CharacterDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(items: List<CharacterEntity>): List<Long> // ✅ no Unit
+    suspend fun insertAll(items: List<CharacterEntity>): List<Long> 
 
     @Query("SELECT * FROM characters ORDER BY id")
     suspend fun getAll(): List<CharacterEntity>
