@@ -21,15 +21,18 @@ class LocationDetailViewModel(
     private val _state = MutableStateFlow(UiState<Location>(isLoading = true))
     val state = _state.asStateFlow()
 
-    init { load() }
+    init {
+        load()
+    }
 
     private fun load() {
         _state.value = UiState(isLoading = true)
         viewModelScope.launch {
             try {
-
+                // Simula una carga de 2 segundos
                 delay(2000)
 
+                // Simulación de éxito o error aleatorio
                 val roll = Random.nextInt(1, 11)
                 if (roll % 2 == 0) {
                     val loc = repo.getLocationById(locationId)

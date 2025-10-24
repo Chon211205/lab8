@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.luislee241203.lab10.data.Location
 import com.luislee241203.lab10.entity.DbProvider
+import com.luislee241203.lab10.network.RetrofitInstance
 import com.luislee241203.lab10.repo.LocationRepository
 import com.luislee241203.lab10.repo.LocationRepositoryRoom
 import com.luislee241203.lab10.ui.loadings.UiState
@@ -18,21 +19,21 @@ class LocationsViewModel(
     private val repo: LocationRepository
 ) : ViewModel() {
 
-    // Estado interno
     private val _state = MutableStateFlow(UiState<List<Location>>(isLoading = true))
-    // Estado expuesto a la UI
     val state = _state.asStateFlow()
 
-    init { loadLocations() }
+    init {
+        loadLocations()
+    }
 
     fun loadLocations() {
         _state.value = UiState(isLoading = true)
         viewModelScope.launch {
             try {
+                // Simula un pequeño retraso de carga (2 segundos)
+                delay(2000)
 
-                delay(4000)
-
-                val list = repo.getLocations()        // Lee desde Room
+                val list = repo.getLocations()
                 _state.value = UiState(isLoading = false, data = list, hasError = false)
             } catch (_: Exception) {
                 _state.value = UiState(isLoading = false, data = null, hasError = true)
@@ -46,7 +47,8 @@ class LocationsViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     val db = DbProvider.get(context)
-                    val repo = LocationRepositoryRoom(db.locationDao())
+                    val api = RetrofitInstance.api
+                    val repo = LocationRepositoryRoom(db.locationDao(), api)
                     return LocationsViewModel(repo) as T
                 }
             }

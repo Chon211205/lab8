@@ -18,15 +18,18 @@ class CharactersViewModel(
     private val _state = MutableStateFlow(UiState<List<Character>>(isLoading = true))
     val state = _state.asStateFlow()
 
-    init { loadCharacters() }
+    init {
+        loadCharacters()
+    }
 
     fun loadCharacters() {
         _state.value = UiState(isLoading = true)
         viewModelScope.launch {
             try {
+                // Simula una carga inicial (2 segundos)
+                delay(2000)
 
-                delay(4000)
-
+                // Simula un resultado aleatorio (éxito o error)
                 val roll = Random.nextInt(1, 11)
                 if (roll % 2 == 0) {
                     val list = repo.getCharacters()

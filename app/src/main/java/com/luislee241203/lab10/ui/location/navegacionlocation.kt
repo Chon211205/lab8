@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import kotlinx.serialization.Serializable
 
+
 //Navegacion de las locaciones
 
 //Contenedor para agrupar la informacion de las localidades.
@@ -42,7 +43,7 @@ fun RutasLocations(
         composable<DestinoLocationDetail> {
 
             //Lectura del id desde el savedStateHandle del viewModel.
-            screenLocationsDetails(
+            screenLocationDetail(
                 on_back = { nav.popBackStack() }
             )
         }

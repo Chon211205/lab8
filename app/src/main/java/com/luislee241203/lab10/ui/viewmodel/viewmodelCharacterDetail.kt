@@ -21,15 +21,18 @@ class CharacterDetailViewModel(
     private val _state = MutableStateFlow(UiState<Character>(isLoading = true))
     val state = _state.asStateFlow()
 
-    init { load() }
+    init {
+        load()
+    }
 
     private fun load() {
         _state.value = UiState(isLoading = true)
         viewModelScope.launch {
             try {
-
+                // Simulación de carga (2 segundos)
                 delay(2000)
 
+                // Simulación aleatoria de error o éxito
                 val roll = Random.nextInt(1, 11)
                 if (roll % 2 == 0) {
                     val character = repo.getCharacterById(characterId)

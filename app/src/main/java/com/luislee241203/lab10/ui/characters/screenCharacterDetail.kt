@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.luislee241203.lab10.entity.DbProvider
+import com.luislee241203.lab10.network.RetrofitInstance
 import com.luislee241203.lab10.repo.CharacterRepositoryRoom
 import com.luislee241203.lab10.ui.loadings.ErrorCard
 import com.luislee241203.lab10.ui.viewmodel.CharacterDetailViewModel
@@ -35,7 +36,8 @@ fun screenCharacterDetail(
             factory = viewModelFactory {
                 initializer {
                     val db = DbProvider.get(ctx)
-                    val repo = CharacterRepositoryRoom(db.characterDao())
+                    val api = RetrofitInstance.api
+                    val repo = CharacterRepositoryRoom(db.characterDao(), api)
                     CharacterDetailViewModel(
                         repo = repo,
                         savedStateHandle = createSavedStateHandle()
@@ -53,43 +55,69 @@ fun screenCharacterDetail(
                 title = { Text("Character Detail") },
                 navigationIcon = {
                     IconButton(onClick = on_back) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "volver", tint = Color.White)
+                        Icon(
+                            Icons.Filled.ArrowBack,
+                            contentDescription = "volver",
+                            tint = Color.White
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF27F5F2),
+                    containerColor = Color(0xFF00BCD4),
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
     ) { padding ->
         when {
-            ui.isLoading -> Box(Modifier.padding(padding).fillMaxSize(), Alignment.Center) {
-                CircularProgressIndicator(color = Color(0xFF27F5F2))
+            ui.isLoading -> Box(
+                Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
+                Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color(0xFF00BCD4))
             }
+
             ui.hasError || ui.data == null -> ErrorCard(
-                message = "No se pudo obtener la informacion de los personajes",
+                message = "No se pudo obtener la información del personaje",
                 onRetry = { vm.retry() },
                 modifier = Modifier.padding(padding)
             )
+
             else -> {
                 val c = ui.data
                 Column(
-                    modifier = Modifier.padding(padding).fillMaxSize().padding(24.dp),
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize()
+                        .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     if (!c.image.isNullOrBlank()) {
                         AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current).data(c.image).crossfade(true).build(),
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(c.image)
+                                .crossfade(true)
+                                .build(),
                             contentDescription = c.name,
-                            modifier = Modifier.size(140.dp).clip(CircleShape)
+                            modifier = Modifier
+                                .size(140.dp)
+                                .clip(CircleShape)
                         )
                     } else {
-                        Box(Modifier.size(140.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
+                        Box(
+                            Modifier
+                                .size(140.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                        )
                     }
                     Text(c.name, style = MaterialTheme.typography.titleLarge)
-                    Info("Species", c.species); Info("Status", c.status); Info("Gender", c.gender)
+                    Info("Species", c.species)
+                    Info("Status", c.status)
+                    Info("Gender", c.gender)
                 }
             }
         }
@@ -98,7 +126,10 @@ fun screenCharacterDetail(
 
 @Composable
 private fun Info(etiqueta: String, valor: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         Text(etiqueta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(valor, style = MaterialTheme.typography.bodyLarge)
     }

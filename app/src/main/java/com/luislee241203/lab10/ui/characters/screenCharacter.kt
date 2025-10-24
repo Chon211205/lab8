@@ -22,6 +22,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.luislee241203.lab10.data.Character
 import com.luislee241203.lab10.entity.DbProvider
+import com.luislee241203.lab10.network.RetrofitInstance
 import com.luislee241203.lab10.repo.CharacterRepositoryRoom
 import com.luislee241203.lab10.ui.loadings.ErrorCard
 import com.luislee241203.lab10.ui.viewmodel.CharactersViewModel
@@ -36,7 +37,8 @@ fun screenCharacters(
             factory = viewModelFactory {
                 initializer {
                     val db = DbProvider.get(ctx)
-                    val repo = CharacterRepositoryRoom(db.characterDao())
+                    val api = RetrofitInstance.api
+                    val repo = CharacterRepositoryRoom(db.characterDao(), api)
                     CharactersViewModel(repo)
                 }
             }
@@ -50,7 +52,7 @@ fun screenCharacters(
             TopAppBar(
                 title = { Text("Characters") },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF27F5F2),
+                    containerColor = Color(0xFF00BCD4),
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
@@ -58,9 +60,13 @@ fun screenCharacters(
     ) { padding ->
         when {
             uiState.isLoading -> Box(
-                Modifier.padding(padding).fillMaxSize(),
+                Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
-            ) { CircularProgressIndicator(color = Color(0xFF27F5F2)) }
+            ) {
+                CircularProgressIndicator(color = Color(0xFF00BCD4))
+            }
 
             uiState.hasError -> ErrorCard(
                 message = "No se pudo obtener la lista de personajes",
@@ -71,7 +77,9 @@ fun screenCharacters(
             else -> {
                 val personajes = uiState.data.orEmpty()
                 LazyColumn(
-                    modifier = Modifier.padding(padding).fillMaxSize(),
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(personajes, key = { it.id }) { p ->
@@ -103,20 +111,26 @@ private fun Personaje(
                     .crossfade(true)
                     .build(),
                 contentDescription = personaje.name,
-                modifier = Modifier.size(48.dp).clip(CircleShape)
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
             )
         } else {
             Box(
-                modifier = Modifier.size(48.dp).clip(CircleShape)
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer)
             )
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(personaje.name, style = MaterialTheme.typography.titleMedium)
-            Text("${personaje.species} - ${personaje.status}",
+            Text(
+                "${personaje.species} - ${personaje.status}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

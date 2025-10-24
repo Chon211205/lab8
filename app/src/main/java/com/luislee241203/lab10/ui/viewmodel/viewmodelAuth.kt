@@ -26,7 +26,6 @@ class AuthViewModel(
     val userName: StateFlow<String?> =
         repo.userName.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Login: guarda el nombre en DataStore */
     fun login(name: String) {
         viewModelScope.launch {
             _isLoading.value = true
